@@ -252,9 +252,9 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
 .lr-feature:hover .lr-feature__title { text-decoration: underline; text-decoration-color: var(--persimmon); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 </style>
 <script>
-/* @ds-bundle: {"format":4,"namespace":"LynnRacelo","components":[{"name":"AvatarIntro"},{"name":"Button"},{"name":"Tag"},{"name":"ProjectCard"},{"name":"Motifs"},{"name":"CursorTrail"},{"name":"FilterTabs"},{"name":"FeaturedProject"},{"name":"Reveal"},{"name":"PageTransition"},{"name":"Theme"}]} */
+/* @ds-bundle: {"format":4,"namespace":"LynnRacelo","components":[{"name":"AvatarIntro"},{"name":"Button"},{"name":"Tag"},{"name":"ProjectCard"},{"name":"Motifs"},{"name":"CursorTrail"},{"name":"FilterTabs"},{"name":"FeaturedProject"},{"name":"Reveal"},{"name":"PageTransition"},{"name":"Theme"},{"name":"Season"}]} */
 // Lynn Racelo is CSS-first: components are bundle.css classes. This exposes the class names, the pixel motif maps
-// and the behaviors, CursorTrail, FilterTabs, Reveal, PageTransition and Theme.
+// and the behaviors, CursorTrail, FilterTabs, Reveal, PageTransition, Theme and Season.
 (function () {
   var SVGNS = "http://www.w3.org/2000/svg";
   // Trail sprites: three frames each on one pixel grid. "#" = main fill, "o" = second fill (class "o").
@@ -520,6 +520,33 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
     return { bindToggle: bindToggle, set: set, get: function () { return current; } };
   })();
 
+  // Season: the homepage hero shows the fall/winter picture from Sep 22 to Mar 19 (Pacific time) and the
+  // spring/summer one the rest of the year. The <img> carries the spring/summer src (what html.to.design and
+  // no-JS see) and the other in data-lr-fall; a one-line script right after it calls Season.apply(img) so it
+  // swaps before first paint. ?fall / ?winter or ?spring / ?summer in the URL force a season for that load.
+  var Season = (function () {
+    var q = location.search;
+    var forced = /[?&](fall|winter|season=fall|season=winter)(=|&|$)/.test(q) ? "fall" : /[?&](spring|summer|season=spring|season=summer)(=|&|$)/.test(q) ? "spring" : null;
+    function get(d) {
+      if (forced && !d) return forced;
+      var m, day;
+      try {
+        var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).formatToParts(d || new Date());
+        parts.forEach(function (p) { if (p.type === "month") m = +p.value; if (p.type === "day") day = +p.value; });
+      } catch (e) { var n = d || new Date(); m = n.getMonth() + 1; day = n.getDate(); }
+      var md = m * 100 + day;   // e.g. Sep 22 -> 922
+      return (md >= 922 || md < 320) ? "fall" : "spring";
+    }
+    function apply(img) {
+      if (!img) return;
+      var s = get();
+      document.documentElement.setAttribute("data-season", s);
+      var fall = img.getAttribute("data-lr-fall");
+      if (s === "fall" && fall) img.src = fall;
+    }
+    return { get: get, apply: apply };
+  })();
+
   window.LynnRacelo = {
     AvatarIntro: { root: "lr-intro", frame: "lr-intro__frame", dialogue: "lr-dialogue", name: "lr-dialogue__name", next: "lr-dialogue__next", avatar: "lynn-forest.webp" },
     Button: { primary: "lr-btn lr-btn--primary", secondary: "lr-btn lr-btn--secondary", link: "lr-btn lr-btn--link" },
@@ -529,6 +556,7 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
     Motifs: {"sparkle": ["...#...", "...#...", "..###..", "#######", "..###..", "...#...", "...#..."], "mushroom": ["..####..", ".#o####.", "#####o##", "#o######", "..oooo..", "..oooo..", "..oooo.."], "leaf": [".....##", "...####", "..#####", ".####o.", ".##o##.", "#o.....", "#......"], "crescent": ["..###..", ".##....", "##.....", "##.....", "##.....", ".##....", "..###.."]},
     CursorTrail: { start: start, bindToggle: bindToggle, setOff: setOff, isOff: function () { return off; }, frames: FRAMES, sprites: SPRITES, kinds: KINDS },
     FilterTabs: { root: "lr-tabs", tab: "lr-tab", bind: bindTabs },
+    Season: { get: Season.get, apply: Season.apply, fall: "lynn-forest-fall.webp" },
     Theme: { toggle: "lr-theme-toggle", bindToggle: Theme.bindToggle, set: Theme.set, get: Theme.get },
     Reveal: { root: "lr-reveal", wipe: "lr-reveal--wipe", refresh: Reveal.refresh, enabled: Reveal.enabled },
     PageTransition: { rise: "lr-rise", after: PageTransition.after },
