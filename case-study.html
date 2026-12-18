@@ -50,7 +50,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-sans
 .lr-card__body { display: flex; flex-direction: column; flex: 1; gap: var(--space-2); padding: var(--space-6); }
 .lr-card__eyebrow { font: 500 12px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
 .lr-card__title { margin: 0; font: 600 28px/34px var(--font-display); color: var(--ink); }
-.lr-card__summary { margin: 0; font: 400 15px/24px var(--font-mono); color: var(--ink-muted); }
+.lr-card__summary { margin: 0; font: 400 15px/24px var(--font-mono); color: var(--ink-muted); text-wrap: balance; } /* balance: even lines, no one-word last line */
 .lr-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
 .lr-card:hover .lr-card__title { text-decoration: underline; text-decoration-color: var(--persimmon); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
@@ -626,11 +626,13 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
   .pa-E { fill:var(--on-accent); }
   .pa-K { fill:var(--on-accent); }
   .cs .hero .ground { position:absolute; left:0; right:0; bottom:0; height:16px; background:var(--sprout); border-top:4px solid var(--moss); }
-  .cs .hero h1 { margin:0; font:600 64px/70px var(--font-display); letter-spacing:-.02em; white-space:nowrap; }
+  .cs .hero h1 { margin:0; font:600 64px/70px var(--font-display); letter-spacing:-.02em; text-wrap:balance; }   /* wraps instead of spilling out of the banner if the display font is missing or wider */
   .cs h1 em, .cs h2 em { font-style:normal; color:var(--persimmon); }
   /* project, role and goal as a game-style dialog under the headline, exactly as wide as the headline text (like the homepage dialog) */
-  .cs .hd .hdlg { margin-top:24px; width:0; min-width:100%; max-width:none; box-sizing:border-box; padding:18px 24px 20px; font:400 16px/26px var(--font-mono); }
+  /* sized to its text (two even lines of the mono font), not stretched to the headline */
+  .cs .hd .hdlg { margin-top:24px; width:fit-content; max-width:calc(49ch + 52px); box-sizing:border-box; padding:18px 24px 20px; font:400 16px/26px var(--font-mono); }
   .cs .hdlg b { display:block; margin-bottom:4px; font-weight:600; }
+  .cs .hdlg { text-wrap:balance; }   /* even line lengths, no one-word last line */
 
   .cs section { padding:0 64px 32px; }
   /* every gap between sections is 72px (sections end with 32px padding; .part adds 40px) */
@@ -666,6 +668,8 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
 
   /* enrollment diagram (an SVG at 1:1, laid out like Lynn's original) */
   .cs .flow { background:var(--mist); border:1px solid var(--moss); border-radius:var(--radius-md); padding:28px 32px 32px; box-shadow:var(--shadow-soft); }   /* same treatment as the myPPMI card */
+  .cs .flowhd { display:flex; justify-content:space-between; align-items:baseline; gap:24px; }
+  .cs .sham { padding:2px 10px; border:1px dashed var(--ink-muted); border-radius:var(--radius-sm); font:500 13px/18px var(--font-mono); color:var(--ink-muted); }
   .cs .foot2 { display:flex; justify-content:space-between; align-items:center; margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font:500 13px/18px var(--font-mono); color:var(--ink-muted); }
   /* key path: rows line up across both protocols; the total centers on the two rows */
   .cs .bx { position:relative; box-sizing:border-box; height:68px; background:var(--paper); border:1px solid var(--ink); border-radius:3px; padding:12px 16px; box-shadow:var(--shadow-soft); }
@@ -726,6 +730,51 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
   /* Night: the Venn box takes the moss outline too, like the green panels */
   [data-theme="dark"] .cs .map { border-color:var(--moss); }
   .cs .next { display:flex; justify-content:space-between; align-items:center; padding:32px 64px 0; }
+
+  /* how the diagram evolved: v1 -> v2 -> v3 as small schematics (redrawn from Lynn's deck in site colors) */
+  .cs .evo-sec { padding-bottom:24px; }
+  .cs .evo { background:var(--paper-deep); border:1px solid var(--line); border-radius:var(--radius-md); padding:28px 32px 24px; box-shadow:var(--shadow-soft); }
+  .cs .evrow { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .cs .ev { margin:0; display:flex; flex-direction:column; gap:12px; }
+  .cs .evhd { display:flex; align-items:center; justify-content:space-between; }
+  .cs .evnx { font:600 18px/1 var(--font-mono); color:var(--ink-muted); margin-right:-18px; }
+  .cs .ev svg { display:block; width:100%; height:auto; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-sm); }
+  .cs .ev .ba { fill:var(--paper-deep); }
+  .cs .ev .bb { fill:color-mix(in oklab, var(--sky), var(--paper) 62%); }
+  .cs .ev .hd { fill:var(--ink-muted); opacity:.7; }
+  .cs .ev .ln line { stroke:var(--ink); stroke-width:1; }
+  .cs .ev .b { fill:var(--paper); stroke:var(--ink); stroke-width:.8; }
+  .cs .ev .b.add { stroke-width:2.4; }
+  .cs .ev .b.drop { stroke:var(--persimmon); stroke-width:2.4; }
+  .cs .ev .b.tot { fill:var(--forest); }
+  .cs .ev .t { fill:var(--ink-muted); opacity:.55; }
+  .cs .ev .t.tt { fill:var(--on-forest); opacity:.8; } .cs .ev .n.tt { fill:var(--on-forest); } .cs .ev .n0.tt { stroke:var(--on-forest); }
+  .cs .ev .n0 { fill:none; stroke:var(--ink-muted); stroke-width:.8; stroke-dasharray:2 1.5; }
+  .cs .ev .n { fill:var(--ink); }
+  .cs .ev .dl { fill:var(--sky); }
+  .cs .ev svg.v1 .b { stroke-width:1.6; } .cs .ev svg.v1 .ln line { stroke-width:1.8; } .cs .ev svg.v1 .n0 { stroke-width:1.4; stroke-dasharray:4 3; }   /* v1 is drawn in slide units (~1.8x), so thicker strokes */
+  .cs .ev figcaption { font:400 15px/22px var(--font-sans); }
+  .cs .ev figcaption b { display:block; margin-bottom:6px; font:600 22px/27px var(--font-display); }
+  .cs .evkey { display:flex; align-items:center; gap:8px; margin:20px 0 0; padding-top:14px; border-top:1px solid var(--line); font:500 13px/18px var(--font-mono); color:var(--ink-muted); }
+  .cs .evkey .k { display:inline-block; width:14px; height:10px; border-radius:2px; background:var(--paper); border:2px solid var(--ink); }
+  .cs .evkey .k:not(:first-child) { margin-left:16px; }
+  .cs .evkey .k.drop { border-color:var(--persimmon); }
+  .cs .evkey .k.dl { background:var(--sky); border-color:var(--sky); }
+
+  /* the bluebird: drag it around the banner; let go and it flutters back down to the ground */
+  .cs .bird { position:absolute; left:0; top:0; z-index:2; width:63px; height:41px; padding:0; border:0; background:none; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; }
+  .cs .bird svg { display:block; width:100%; height:100%; overflow:visible; }
+  .cs .bird.right svg { transform:scaleX(-1); }
+  .cs .bird.held { cursor:grabbing; }
+  .cs .bird.held svg, .cs .bird.fall svg { animation:lr-flap .18s steps(2) infinite; }
+  .cs .bird:focus-visible { outline:2px dashed var(--ink); outline-offset:4px; border-radius:4px; }
+  .cs .bird.hop svg { animation:lr-hop .32s cubic-bezier(.3,.6,.4,1); }
+  .cs .bird.walk svg { animation:lr-hop .3s cubic-bezier(.3,.6,.4,1) infinite; }
+  @keyframes lr-flap { 50% { translate:0 -3px; } }
+  @keyframes lr-hop { 40% { translate:0 -10px; } }
+  .cs .bird .tip { position:absolute; left:50%; bottom:calc(100% + 8px); translate:-50% 0; padding:2px 8px; white-space:nowrap; background:var(--paper); border:1px solid var(--ink); border-radius:var(--radius-sm); font:500 12px/18px var(--font-mono); color:var(--ink); opacity:0; transition:opacity .2s; pointer-events:none; }
+  .cs .bird:hover .tip, .cs .bird:focus-visible .tip { opacity:1; }
+  .cs .bird.moved .tip { display:none; }
 </style>
 </head>
 <body>
@@ -744,13 +793,13 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
 
   <header class="hero">
     <svg class="deco px" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <use href="#px-bird" x="1060" y="355" width="70" height="45"/>
       <use href="#px-leaf" class="lr-m-moss" x="520" y="372" width="28" height="28" style="--px-second:var(--sprout)"/>
     </svg>
     <div class="hd">
     <h1 class="lr-rise" style="--rise-delay:200ms">One study, two homes: <em>what's my N?</em></h1>
     <div class="lr-dialogue hdlg lr-rise" style="--rise-delay:300ms"><b>PPMI Online · PM Coordinator</b>Goal: One source of truth for enrollment numbers that was accessible and easy to understand.<span class="lr-dialogue__next" aria-hidden="true"></span></div>
     </div>
+    <button class="bird" type="button" aria-label="Bluebird. Drag it around the banner, or press the left and right arrow keys to make it hop along."><span class="tip">drag me, or press ← →</span><svg class="px" viewBox="0 0 14 9" aria-hidden="true"><use href="#px-bird"/></svg></button>
     <div class="ground"></div>
   </header>
 
@@ -814,9 +863,17 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
     </div>
   </section>
 
+  <section class="evo-sec">
+    <div class="evo lr-reveal" style="--i:0">
+      <p class="label">How the diagram evolved</p>
+      <div class="evrow"><figure class="ev lr-reveal" style="--i:1"><div class="evhd"><span class="lr-tag">v1</span><span class=evnx aria-hidden=true>→</span></div><svg class="v1" viewBox="422 50 572 507" aria-hidden="true"><rect class="ba" x="432" y="68" width="229" height="29" rx="4"/><rect class="hd" x="520" y="79" width="54" height="7" rx="2"/><rect class="bb" x="705" y="137" width="254" height="28" rx="4"/><rect class="hd" x="805" y="148" width="54" height="7" rx="2"/><g class="ln"><line x1="546" y1="152" x2="546" y2="173"/><line x1="480" y1="173" x2="606" y2="173"/><line x1="480" y1="173" x2="480" y2="195"/><line x1="606" y1="173" x2="606" y2="195"/><line x1="661" y1="216" x2="726" y2="216"/><line x1="774" y1="237" x2="774" y2="409"/><line x1="889" y1="237" x2="889" y2="409"/><line x1="713" y1="289" x2="774" y2="289"/><line x1="713" y1="345" x2="774" y2="345"/><line x1="889" y1="327" x2="901" y2="327"/><line x1="774" y1="450" x2="774" y2="470"/><line x1="889" y1="450" x2="889" y2="470"/><line x1="774" y1="470" x2="889" y2="470"/><line x1="831" y1="470" x2="831" y2="488"/></g><rect class="b" x="484" y="111" width="125" height="41" rx="3"/><rect class="t" x="507.75" y="120" width="77.5" height="4.5" rx="2"/><rect class="n0" x="527.75" y="137" width="37.5" height="6.5" rx="2"/><rect class="b" x="432" y="195" width="97" height="42" rx="3"/><rect class="t" x="450.43" y="204" width="60.14" height="4.5" rx="2"/><rect class="n0" x="465.95" y="222" width="29.099999999999998" height="6.5" rx="2"/><rect class="b" x="552" y="195" width="109" height="42" rx="3"/><rect class="t" x="572.71" y="204" width="67.58" height="4.5" rx="2"/><rect class="n0" x="590.15" y="222" width="32.699999999999996" height="6.5" rx="2"/><rect class="b" x="726" y="195" width="96" height="42" rx="3"/><rect class="t" x="744.24" y="204" width="59.519999999999996" height="4.5" rx="2"/><rect class="n0" x="759.6" y="222" width="28.799999999999997" height="6.5" rx="2"/><rect class="b" x="841" y="195" width="97" height="42" rx="3"/><rect class="t" x="859.43" y="204" width="60.14" height="4.5" rx="2"/><rect class="n0" x="874.95" y="222" width="29.099999999999998" height="6.5" rx="2"/><rect class="b" x="603" y="268" width="110" height="42" rx="3"/><rect class="t" x="623.9" y="277" width="68.2" height="4.5" rx="2"/><rect class="n0" x="641.5" y="295" width="33.0" height="6.5" rx="2"/><rect class="b" x="603" y="324" width="110" height="42" rx="3"/><rect class="t" x="623.9" y="333" width="68.2" height="4.5" rx="2"/><rect class="n0" x="641.5" y="351" width="33.0" height="6.5" rx="2"/><rect class="b" x="901" y="307" width="84" height="41" rx="3"/><rect class="t" x="916.96" y="316" width="52.08" height="4.5" rx="2"/><rect class="n0" x="930.4" y="333" width="25.2" height="6.5" rx="2"/><rect class="b" x="726" y="409" width="96" height="41" rx="3"/><rect class="t" x="744.24" y="418" width="59.519999999999996" height="4.5" rx="2"/><rect class="n0" x="759.6" y="435" width="28.799999999999997" height="6.5" rx="2"/><rect class="b" x="841" y="409" width="97" height="41" rx="3"/><rect class="t" x="859.43" y="418" width="60.14" height="4.5" rx="2"/><rect class="n0" x="874.95" y="435" width="29.099999999999998" height="6.5" rx="2"/><rect class="b tot" x="771" y="488" width="121" height="42" rx="3"/><rect class="t tt" x="793.99" y="497" width="75.02" height="4.5" rx="2"/><rect class="n0 tt" x="813.35" y="515" width="36.3" height="6.5" rx="2"/></svg><figcaption><b>How do people move from the old platform to the new one?</b>My first pass outlined the protocols side by side. The pieces were there, but still needed to be filled in.</figcaption></figure><figure class="ev lr-reveal" style="--i:2"><div class="evhd"><span class="lr-tag">v2</span><span class=evnx aria-hidden=true>→</span></div><svg viewBox="0 0 316 280" aria-hidden="true"><rect class="ba" x="4" y="4" width="308" height="88" rx="4"/><rect class="bb" x="4" y="94" width="308" height="182" rx="4"/><rect class="hd" x="12" y="11" width="34" height="5" rx="1"/><rect class="hd" x="12" y="101" width="34" height="5" rx="1"/><g class="ln"><line x1="150" y1="50" x2="150" y2="62"/><line x1="150" y1="40" x2="204" y2="40"/><line x1="184" y1="51" x2="204" y2="51"/><line x1="150" y1="82" x2="150" y2="98"/><line x1="104" y1="98" x2="212" y2="98"/><line x1="104" y1="98" x2="104" y2="112"/><line x1="212" y1="98" x2="212" y2="112"/><line x1="184" y1="73" x2="204" y2="73"/><line x1="104" y1="132" x2="104" y2="196"/><line x1="212" y1="132" x2="212" y2="196"/><line x1="58" y1="147" x2="104" y2="147"/><line x1="58" y1="167" x2="104" y2="167"/><line x1="212" y1="167" x2="258" y2="167"/><line x1="212" y1="147" x2="258" y2="147"/><line x1="104" y1="216" x2="104" y2="232"/><line x1="212" y1="216" x2="212" y2="232"/><line x1="104" y1="232" x2="212" y2="232"/><line x1="158" y1="232" x2="158" y2="246"/></g><rect class="b" x="116" y="30" width="68" height="20" rx="2"/><rect class="t" x="124.0" y="34" width="52" height="2.5" rx="1"/><rect class="n" x="133.0" y="42.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="116" y="62" width="68" height="20" rx="2"/><rect class="t" x="124.0" y="66" width="52" height="2.5" rx="1"/><rect class="n" x="133.0" y="74.5" width="34.0" height="3.5" rx="1"/><rect class="b add" x="204" y="44" width="52" height="14" rx="2"/><rect class="t" x="210.0" y="48" width="40" height="2.5" rx="1"/><rect class="n" x="219.6" y="50.5" width="20.8" height="3.5" rx="1"/><rect class="b" x="204" y="66" width="52" height="14" rx="2"/><rect class="t" x="210.0" y="70" width="40" height="2.5" rx="1"/><rect class="n" x="219.6" y="72.5" width="20.8" height="3.5" rx="1"/><rect class="b" x="70" y="112" width="68" height="20" rx="2"/><rect class="t" x="78.0" y="116" width="52" height="2.5" rx="1"/><rect class="n" x="87.0" y="124.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="178" y="112" width="68" height="20" rx="2"/><rect class="t" x="186.0" y="116" width="52" height="2.5" rx="1"/><rect class="n" x="195.0" y="124.5" width="34.0" height="3.5" rx="1"/><rect class="b drop" x="12" y="140" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="144" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="146.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b drop" x="12" y="160" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="164" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="166.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b add" x="258" y="140" width="46" height="14" rx="2"/><rect class="t" x="264.0" y="144" width="34" height="2.5" rx="1"/><rect class="n" x="271.8" y="146.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b" x="258" y="160" width="46" height="14" rx="2"/><rect class="t" x="264.0" y="164" width="34" height="2.5" rx="1"/><rect class="n" x="271.8" y="166.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b" x="70" y="196" width="68" height="20" rx="2"/><rect class="t" x="78.0" y="200" width="52" height="2.5" rx="1"/><rect class="n" x="87.0" y="208.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="178" y="196" width="68" height="20" rx="2"/><rect class="t" x="186.0" y="200" width="52" height="2.5" rx="1"/><rect class="n" x="195.0" y="208.5" width="34.0" height="3.5" rx="1"/><rect class="b tot" x="124" y="246" width="68" height="22" rx="2"/><rect class="t tt" x="132.0" y="250" width="52" height="2.5" rx="1"/><rect class="n tt" x="141.0" y="260.5" width="34.0" height="3.5" rx="1"/></svg><figcaption><b>Where are people getting stuck?</b>Every box got a number, and the places participants drop off stood out.</figcaption></figure><figure class="ev lr-reveal" style="--i:3"><div class="evhd"><span class="lr-tag lr-tag--sprout">v3</span></div><svg viewBox="0 0 316 280" aria-hidden="true"><rect class="ba" x="4" y="4" width="308" height="88" rx="4"/><rect class="bb" x="4" y="94" width="308" height="182" rx="4"/><rect class="hd" x="12" y="11" width="34" height="5" rx="1"/><rect class="hd" x="12" y="101" width="34" height="5" rx="1"/><g class="ln"><line x1="150" y1="50" x2="150" y2="62"/><line x1="150" y1="40" x2="204" y2="40"/><line x1="184" y1="51" x2="204" y2="51"/><line x1="150" y1="82" x2="150" y2="98"/><line x1="104" y1="98" x2="212" y2="98"/><line x1="104" y1="98" x2="104" y2="112"/><line x1="212" y1="98" x2="212" y2="112"/><line x1="184" y1="73" x2="204" y2="73"/><line x1="104" y1="132" x2="104" y2="196"/><line x1="212" y1="132" x2="212" y2="196"/><line x1="58" y1="147" x2="104" y2="147"/><line x1="58" y1="167" x2="104" y2="167"/><line x1="58" y1="187" x2="104" y2="187"/><line x1="212" y1="167" x2="258" y2="167"/><line x1="212" y1="147" x2="258" y2="147"/><line x1="104" y1="216" x2="104" y2="232"/><line x1="212" y1="216" x2="212" y2="232"/><line x1="104" y1="232" x2="212" y2="232"/><line x1="158" y1="232" x2="158" y2="246"/><line x1="58" y1="221" x2="104" y2="221"/><line x1="212" y1="221" x2="258" y2="221"/></g><rect class="b" x="116" y="30" width="68" height="20" rx="2"/><rect class="t" x="124.0" y="34" width="52" height="2.5" rx="1"/><rect class="n" x="133.0" y="42.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="116" y="62" width="68" height="20" rx="2"/><rect class="t" x="124.0" y="66" width="52" height="2.5" rx="1"/><rect class="n" x="133.0" y="74.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="204" y="44" width="52" height="14" rx="2"/><rect class="t" x="210.0" y="48" width="40" height="2.5" rx="1"/><rect class="n" x="219.6" y="50.5" width="20.8" height="3.5" rx="1"/><rect class="b" x="204" y="66" width="52" height="14" rx="2"/><rect class="t" x="210.0" y="70" width="40" height="2.5" rx="1"/><rect class="n" x="219.6" y="72.5" width="20.8" height="3.5" rx="1"/><rect class="b" x="70" y="112" width="68" height="20" rx="2"/><rect class="t" x="78.0" y="116" width="52" height="2.5" rx="1"/><rect class="n" x="87.0" y="124.5" width="34.0" height="3.5" rx="1"/><rect class="b" x="178" y="112" width="68" height="20" rx="2"/><rect class="t" x="186.0" y="116" width="52" height="2.5" rx="1"/><rect class="n" x="195.0" y="124.5" width="34.0" height="3.5" rx="1"/><rect class="dl" x="249" y="123" width="14" height="7" rx="1.5"/><rect class="b" x="12" y="140" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="144" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="146.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="dl" x="44" y="134" width="14" height="7" rx="1.5"/><rect class="b" x="12" y="160" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="164" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="166.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="dl" x="44" y="154" width="14" height="7" rx="1.5"/><rect class="b add" x="12" y="180" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="184" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="186.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b" x="258" y="140" width="46" height="14" rx="2"/><rect class="t" x="264.0" y="144" width="34" height="2.5" rx="1"/><rect class="n" x="271.8" y="146.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b" x="258" y="160" width="46" height="14" rx="2"/><rect class="t" x="264.0" y="164" width="34" height="2.5" rx="1"/><rect class="n" x="271.8" y="166.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b" x="70" y="196" width="68" height="20" rx="2"/><rect class="t" x="78.0" y="200" width="52" height="2.5" rx="1"/><rect class="n" x="87.0" y="208.5" width="34.0" height="3.5" rx="1"/><rect class="dl" x="141" y="207" width="14" height="7" rx="1.5"/><rect class="b" x="178" y="196" width="68" height="20" rx="2"/><rect class="t" x="186.0" y="200" width="52" height="2.5" rx="1"/><rect class="n" x="195.0" y="208.5" width="34.0" height="3.5" rx="1"/><rect class="dl" x="249" y="207" width="14" height="7" rx="1.5"/><rect class="b add" x="12" y="214" width="46" height="14" rx="2"/><rect class="t" x="18.0" y="218" width="34" height="2.5" rx="1"/><rect class="n" x="25.799999999999997" y="220.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b add" x="258" y="214" width="46" height="14" rx="2"/><rect class="t" x="264.0" y="218" width="34" height="2.5" rx="1"/><rect class="n" x="271.8" y="220.5" width="18.400000000000002" height="3.5" rx="1"/><rect class="b tot" x="124" y="246" width="68" height="22" rx="2"/><rect class="t tt" x="132.0" y="250" width="52" height="2.5" rx="1"/><rect class="n tt" x="141.0" y="260.5" width="34.0" height="3.5" rx="1"/><rect class="dl" x="195" y="259" width="14" height="7" rx="1.5"/></svg><figcaption><b>What's the change since last time?</b>Each count got its change since the last report, in one accent color.</figcaption></figure></div>
+      <p class="evkey"><span class="k add"></span>bold outline = added in this version<span class="k drop"></span>drop-off<span class="k dl"></span>change since last report</p>
+    </div>
+  </section>
+
   <section>
     <div class="flow lr-reveal" style="--i:0">
-      <p class="label">What changed · enrollment, key path</p>
+      <div class="flowhd"><p class="label">What changed · enrollment, key path</p><span class="sham">Sample numbers for illustration, not real study data</span></div>
       <div class="kp">
         <div class="grp a"><span class="mk">A</span><h3>Protocol A</h3>
           <div class="rows">
@@ -873,8 +930,73 @@ html.lr-motion .lr-reveal.done { clip-path: none; }
 <script>
   (function () {
     var LR = window.LynnRacelo; if (!LR) return;
-    LR.CursorTrail.start(null, { kind: "petals" });
+    LR.CursorTrail.start(null, { kind: "leaves" });
     LR.Theme.bindToggle(document.querySelector(".lr-theme-toggle"));
+
+    // the bluebird: drag (or arrow keys) to move it around the banner; on release it flutters down to the ground
+    (function bird() {
+      var hero = document.querySelector(".cs .hero"), b = hero && hero.querySelector(".bird");
+      if (!b) return;
+      var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var GROUND = 20, x, y, dx, dy, held = false, raf;
+      function bounds() { return { w: hero.clientWidth - b.offsetWidth, h: hero.clientHeight - GROUND - b.offsetHeight }; }
+      function put() { b.style.transform = "translate(" + x + "px," + y + "px)"; }
+      function home() { var m = bounds(); x = m.w - 48; y = m.h; put(); }
+      function clamp() { var m = bounds(); x = Math.max(0, Math.min(m.w, x)); y = Math.max(0, Math.min(m.h, y)); }
+      function face(nx) { if (nx !== x) b.classList.toggle("right", nx > x); }
+      function land() {
+        var m = bounds();
+        if (still || y >= m.h) { y = m.h; put(); return; }
+        b.classList.add("fall");
+        var vy = 0;
+        (function step() {
+          vy = Math.min(vy + 0.35, 6);        // a gentle flutter, not a drop
+          y = Math.min(m.h, y + vy); put();
+          if (y < m.h) { raf = setTimeout(step, 16); return; }
+          b.classList.remove("fall"); b.classList.add("hop");
+          setTimeout(function () { b.classList.remove("hop"); }, 340);
+        })();
+      }
+      home();
+      // the banner settles after fonts load: keep the bird on the ground until someone moves it
+      new ResizeObserver(function () { if (!b.classList.contains("moved")) home(); else { clamp(); put(); } }).observe(hero);
+      b.addEventListener("pointerdown", function (e) {
+        clearTimeout(raf); b.classList.remove("fall", "hop");
+        held = true; b.classList.add("held", "moved"); b.setPointerCapture(e.pointerId);
+        dx = e.clientX - x; dy = e.clientY - y; e.preventDefault();
+      });
+      b.addEventListener("pointermove", function (e) {
+        if (!held) return;
+        var nx = e.clientX - dx; face(nx); x = nx; y = e.clientY - dy; clamp(); put();
+      });
+      function drop() { if (!held) return; held = false; b.classList.remove("held"); land(); }
+      b.addEventListener("pointerup", drop); b.addEventListener("pointercancel", drop);
+      // ← / → anywhere on the page (while the banner is on screen): the bird hops along; hold to keep going
+      var dir = 0, walker;
+      function walk() {
+        var m = bounds(), nx = Math.max(0, Math.min(m.w, x + dir * 3.5));
+        face(nx); x = nx; put();
+      }
+      function typing(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+      document.addEventListener("keydown", function (e) {
+        var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!d || e.altKey || e.ctrlKey || e.metaKey || typing(e.target) || held) return;
+        var r = hero.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        e.preventDefault();
+        b.classList.add("moved");
+        if (dir === d) return;
+        dir = d; clearInterval(walker);
+        if (y < bounds().h) land();             // in the air: come down first, then keep walking
+        b.classList.toggle("walk", !still);
+        walk(); walker = setInterval(walk, 16);
+      });
+      document.addEventListener("keyup", function (e) {
+        var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (d && d === dir) { dir = 0; clearInterval(walker); b.classList.remove("walk"); }
+      });
+      addEventListener("blur", function () { dir = 0; clearInterval(walker); b.classList.remove("walk"); });
+    })();
   })();
 </script>
 </body>
